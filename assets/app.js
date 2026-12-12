@@ -57,7 +57,27 @@
         }).join('');
     }
 
-    function classifyDimSpec(d1, d2, d3) {
+    function isDiagonalMatrixStep(body, size) {
+        if (!size || size < 2) return false;
+        if (/\\text\{diag\}|matriks\s+diagonal/i.test(body)) return true;
+        const bmatMatches = [...String(body || '').matchAll(/\\begin\{bmatrix\}([\s\S]*?)\\end\{bmatrix\}/g)];
+        if (!bmatMatches.length) return false;
+        const rawInner = bmatMatches[bmatMatches.length - 1][1];
+        const rows = rawInner.split(/\\\\/).map(r => r.trim()).filter(Boolean);
+        if (rows.length !== size) return false;
+        for (let r = 0; r < size; r++) {
+            const cols = rows[r].split('&').map(c => c.replace(/\\[ ,;!]|\\quad|\\qquad|[{}]/g, '').trim());
+            if (cols.length !== size) return false;
+            for (let c = 0; c < size; c++) {
+                if (r !== c && !/^[+-]?0+(?:\.0+)?$/.test(cols[c])) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    function classifyDimSpec(d1, d2, d3, body = '') {
         const a = Number(d1);
         const b = Number(d2);
         const c = d3 !== undefined && d3 !== null && d3 !== '' ? Number(d3) : null;
@@ -73,7 +93,10 @@
         if (b === 1) {
             return { cls: 'dim-col', html: `[vektor kolom ${a} &times; 1]` };
         }
-        return { cls: 'dim-mat', html: `[dimensi ${a} &times; ${b}]` };
+        if (a === b && isDiagonalMatrixStep(body, a)) {
+            return { cls: 'dim-diag', html: `[matriks diagonal ${a} &times; ${b}]` };
+        }
+        return { cls: 'dim-mat', html: `[matriks ${a} &times; ${b}]` };
     }
 
     function formatStepLine(raw, useRich = false) {
@@ -85,14 +108,14 @@
         let m = s.match(/^(.*?)(?:\s*(?:—|-)\s*|\s+)\$\[(\d+)\s*\\times\s*(\d+)(?:\s*\\times\s*(\d+))?\]\$\s*\.?$/);
         if (m) {
             body = m[1].trimEnd();
-            pill = classifyDimSpec(m[2], m[3], m[4]);
+            pill = classifyDimSpec(m[2], m[3], m[4], body);
         } else if ((m = s.match(/^(.*?)(?:\s*(?:—|-)\s*|\s+)\[skalar([^\]]*)\]\s*\.?$/i))) {
             body = m[1].trimEnd();
             const extra = (m[2] || '').trim();
             pill = { cls: 'dim-scalar', html: extra ? `[skalar ${fmt(extra)}]` : '[skalar]' };
         } else if ((m = s.match(/^(.*?)\s*(?:—|-)?\s*\(ukuran\s+\$?(\d+)\s*\\times\s*(\d+)(?:\s*\\times\s*(\d+))?\$?\)\s*\.?$/i))) {
             body = m[1].trimEnd();
-            pill = classifyDimSpec(m[2], m[3], m[4]);
+            pill = classifyDimSpec(m[2], m[3], m[4], body);
         } else if ((m = s.match(/^(.*?)\s*(?:—|-)?\s*\(dimensi:\s*([^)]+)\)\s*\.?$/i))) {
             body = m[1].trimEnd();
             pill = { cls: 'dim-rule', html: `[dimensi: ${fmt(m[2].trim())}]` };
