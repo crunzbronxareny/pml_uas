@@ -1363,6 +1363,8 @@
         const cw = cws.find(x => x.id === activeCwId) || cws[0];
         if (!cw) return '<div class="card muted">Belum ada paket latihan kelas.</div>';
         const cwNotes = loadCwNotes();
+        const cwMp4 = window.DLVideoStudio?.getLocalMp4ForCW ? window.DLVideoStudio.getLocalMp4ForCW(cw.id) : null;
+        const cwMp4Src = cwMp4 ? `assets/videos/${encodeURIComponent(cwMp4.file)}` : '';
 
         return `
         <div class="module-tabs">
@@ -1404,6 +1406,20 @@
                     ${(cw.no_calc_toolkit || []).map(t => `<li style="margin-bottom:4px;">${richHtml(t)}</li>`).join('')}
                 </ul>
             </div>
+
+            ${cwMp4 ? `
+            <div class="cw-video-box mt-12">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                    <div>
+                        <span class="badge badge-high">${esc(cwMp4.badge)} · MP4 Bersuara</span>
+                        <strong style="margin-left:6px;font-size:13.5px;">${esc(cwMp4.title)}</strong>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-ghost" data-nav="videos">Lihat Semua 14 Video MP4</button>
+                </div>
+                <div class="cw-video-wrap">
+                    <video class="local-mp4-video" controls preload="metadata" playsinline src="${cwMp4Src}"></video>
+                </div>
+            </div>` : ''}
         </div>
 
         ${cw.problems.map(p => `
@@ -1956,6 +1972,15 @@
                 const tag = tb.closest('.cw-subtask-card')?.querySelector('.badge-ekstra')?.textContent?.replace('Bagian ', '') || '';
                 tb.textContent = `Buka Pembahasan (${tag})`;
                 tb.classList.add('btn-primary');
+            });
+        }));
+
+        $$('.cw-video-box video.local-mp4-video').forEach(vid => vid.addEventListener('play', () => {
+            if (window.DLVideoAudio) window.DLVideoAudio.stopSession();
+            document.querySelectorAll('video').forEach(other => {
+                if (other !== vid && !other.paused) {
+                    try { other.pause(); } catch {}
+                }
             });
         }));
 

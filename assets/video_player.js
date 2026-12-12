@@ -67,6 +67,98 @@ window.DLVideoStudio = (() => {
         { modId: 'M07', lang: 'EN', id: '_rivENRG1-4', dur: '2m 00d', title: 'GPTs in 100 seconds', channel: 'Infinite Codes' },
     ];
 
+    // Local narrated MP4 videos stored in assets/videos/ (PML Kartun Ep. 01-10 + Pembahasan CW 1-4)
+    const LOCAL_MP4_VIDEOS = [
+        {
+            id: 'MP4_EP01', kind: 'kartun', badge: 'Kartun Ep. 01', mods: ['M00'],
+            file: 'PML Kartun Episode 01 bersuara.mp4',
+            title: 'Episode 1: Probabilitas, Bayes, dan MLE',
+            summary: '3 aturan probabilitas, Teorema Bayes & base rate fallacy, MLE vs MAP, serta entropi & divergensi KL.'
+        },
+        {
+            id: 'MP4_EP02', kind: 'kartun', badge: 'Kartun Ep. 02', mods: ['M00', 'M09'],
+            file: 'PML Kartun Episode 02 bersuara.mp4',
+            title: 'Episode 2: Fondasi ML: Regresi, Klasifikasi, dan Evaluasi',
+            summary: 'OLS, Gradient Descent, overfitting, regresi logistik, confusion matrix, F1-score, kebocoran data, dan selang kepercayaan akurasi.'
+        },
+        {
+            id: 'MP4_EP03', kind: 'kartun', badge: 'Kartun Ep. 03', mods: ['M01', 'M02'],
+            file: 'PML Kartun Episode 03 bersuara.mp4',
+            title: 'Episode 3: Jaringan Saraf dan Backpropagation',
+            summary: 'Masalah XOR, fungsi aktivasi, aturan rantai backprop, vanishing/exploding gradient, inisialisasi Xavier/He, BatchNorm, Optimizer, dan Dropout.'
+        },
+        {
+            id: 'MP4_EP04', kind: 'kartun', badge: 'Kartun Ep. 04', mods: ['M03'],
+            file: 'PML Kartun Episode 04 bersuara.mp4',
+            title: 'Episode 4: CNN dan Computer Vision',
+            summary: 'Conv2D, rumus ukuran output & parameter, pooling/ResNet, deteksi objek (Faster R-CNN/YOLO), IoU/NMS/mAP, U-Net/Dice, dan Grad-CAM.'
+        },
+        {
+            id: 'MP4_EP05', kind: 'kartun', badge: 'Kartun Ep. 05', mods: ['M06'],
+            file: 'PML Kartun Episode 05 bersuara.mp4',
+            title: 'Episode 5: Model Generatif: Autoencoder, VAE, GAN, Diffusion',
+            summary: 'AE/DAE, VAE dengan ELBO & reparameterization trick, GAN minimax & mode collapse, serta model difusi DDPM.'
+        },
+        {
+            id: 'MP4_EP06', kind: 'kartun', badge: 'Kartun Ep. 06', mods: ['M04', 'M05'],
+            file: 'PML Kartun Episode 06 bersuara.mp4',
+            title: 'Episode 6: RNN, Attention, dan Transformer',
+            summary: 'Vanilla RNN (CW3), vanishing gradient/LSTM, Bahdanau Attention (CW3), Scaled Dot-Product Self-Attention (CW3), Positional Encoding & Causal Mask.'
+        },
+        {
+            id: 'MP4_EP07', kind: 'kartun', badge: 'Kartun Ep. 07', mods: ['M07', 'M10_EXTRA'],
+            file: 'PML Kartun Episode 07 bersuara.mp4',
+            title: 'Episode 7: NLP: Word Vectors dan Pretraining',
+            summary: 'One-hot/TF-IDF, Skip-Gram (CW4) & Negative Sampling, arsitektur BERT/GPT/T5, tokenisasi BPE, dan Perplexity.'
+        },
+        {
+            id: 'MP4_EP08', kind: 'kartun', badge: 'Kartun Ep. 08', mods: ['M07'],
+            file: 'PML Kartun Episode 08 bersuara.mp4',
+            title: 'Episode 8: LLM: Fine-tuning, RLHF, DPO, Prompting, dan PEFT',
+            summary: 'Supervised Fine-Tuning (SFT), RLHF (Bradley-Terry & penalti KL), DPO, LoRA/PEFT, serta teknik prompting zero/few-shot & Chain-of-Thought.'
+        },
+        {
+            id: 'MP4_EP09', kind: 'kartun', badge: 'Kartun Ep. 09', mods: ['M10_EXTRA', 'M04'],
+            file: 'PML Kartun Episode 09 bersuara.mp4',
+            title: 'Episode 9: Speech: ASR dan TTS',
+            summary: 'Framing 25ms, spektrogram Mel & Nyquist, CTC Loss & contoh CW4 ("ia"), Whisper, metrik WER/RTF, serta FastPitch/HiFi-GAN/VITS.'
+        },
+        {
+            id: 'MP4_EP10', kind: 'kartun', badge: 'Kartun Ep. 10', mods: ['M10_EXTRA'],
+            file: 'PML Kartun Episode 10 bersuara.mp4',
+            title: 'Episode 10: Reinforcement Learning',
+            summary: 'MDP, trajektori (CW4), discounted return, dinamika kebijakan $(P_\\pi, r_\\pi)$, persamaan Bellman, Q-learning vs SARSA, dan RL pada LLM.'
+        },
+        {
+            id: 'MP4_CW1', kind: 'cw', cwId: 'CW1', badge: 'Pembahasan CW #1', mods: ['M00', 'M09'],
+            file: 'Pembahasan CW1 PML bersuara.mp4',
+            title: 'Pembahasan CW #1 — Probabilitas, Teorema Bayes & MLE Bernoulli',
+            summary: 'Video pembahasan bersuara langkah demi langkah untuk Individual Coursework #1 (distribusi bersama, Bayes base-rate, MLE Bernoulli).'
+        },
+        {
+            id: 'MP4_CW2', kind: 'cw', cwId: 'CW2', badge: 'Pembahasan CW #2', mods: ['M01', 'M02', 'M03', 'M09'],
+            file: 'Pembahasan CW2 PML bersuara.mp4',
+            title: 'Pembahasan CW #2 — Backprop ANN, CNN GD & Selang Kepercayaan',
+            summary: 'Video pembahasan bersuara Individual Coursework #2 (backprop MLP 1 hidden layer, CNN feature map & gradient descent, selang kepercayaan).'
+        },
+        {
+            id: 'MP4_CW3', kind: 'cw', cwId: 'CW3', badge: 'Pembahasan CW #3', mods: ['M04', 'M05'],
+            file: 'Pembahasan CW3 PML bersuara.mp4',
+            title: 'Pembahasan CW #3 — Vanilla RNN, Bahdanau Attention & Self-Attention',
+            summary: 'Video pembahasan bersuara Individual Coursework #3 (unrolling Vanilla RNN, energi/bobot Bahdanau, skor & bobot Self-Attention).'
+        },
+        {
+            id: 'MP4_CW4', kind: 'cw', cwId: 'CW4', badge: 'Pembahasan CW #4', mods: ['M07', 'M10_EXTRA'],
+            file: 'Pembahasan CW4 PML bersuara.mp4',
+            title: 'Pembahasan CW #4 — Skip-Gram NLP, Speech CTC Loss & RL MDP',
+            summary: 'Video pembahasan bersuara Individual Coursework #4 (gradien Skip-Gram, dinamika CTC align "ia", serta MDP/Bellman tanpa kalkulator).'
+        },
+    ];
+
+    function mp4Src(file) {
+        return `assets/videos/${encodeURIComponent(file)}`;
+    }
+
     const VIDEOS = [
         // ---- M00 (2 videos) ----
         {
@@ -1304,6 +1396,14 @@ window.DLVideoStudio = (() => {
         return VIDEOS;
     }
 
+    function getLocalMp4List() {
+        return LOCAL_MP4_VIDEOS;
+    }
+
+    function getLocalMp4ForCW(cwId) {
+        return LOCAL_MP4_VIDEOS.find(v => v.cwId === cwId) || null;
+    }
+
     function getModulesWithVideos() {
         return [...new Set(VIDEOS.map(v => v.modId))];
     }
@@ -1314,6 +1414,7 @@ window.DLVideoStudio = (() => {
         let active = VIDEOS.find(v => v.id === initialVideoId || v.modId === initialVideoId) || VIDEOS[0];
         let activeModFilter = lockedModule || 'ALL';
         let embedLang = 'ALL'; // 'ALL' | 'ID' | 'EN'
+        let mp4KindFilter = 'ALL'; // 'ALL' | 'kartun' | 'cw'
         let playing = false;
         let currentSec = 0;
         let speed = 1.0;
@@ -1339,8 +1440,20 @@ window.DLVideoStudio = (() => {
             return embedLang === 'ALL' ? byMod : byMod.filter(e => e.lang === embedLang);
         }
 
+        function visibleMp4ByMod() {
+            return activeModFilter === 'ALL'
+                ? LOCAL_MP4_VIDEOS
+                : LOCAL_MP4_VIDEOS.filter(m => m.mods.includes(activeModFilter));
+        }
+
+        function visibleMp4s() {
+            const byMod = visibleMp4ByMod();
+            return mp4KindFilter === 'ALL' ? byMod : byMod.filter(m => m.kind === mp4KindFilter);
+        }
+
         function renderShell() {
             if (audio) audio.stopSession();
+            container.querySelectorAll('video').forEach(v => { try { v.pause(); } catch {} });
             lastCapKey = '';
             lastAudioScene = -1;
             lastAudioStep = -1;
@@ -1349,11 +1462,15 @@ window.DLVideoStudio = (() => {
                 active = vList[0];
             }
             const embeds = visibleEmbeds();
+            const mp4Pool = visibleMp4ByMod();
+            const mp4s = visibleMp4s();
+            const kartunCnt = mp4Pool.filter(m => m.kind === 'kartun').length;
+            const cwCnt = mp4Pool.filter(m => m.kind === 'cw').length;
 
             container.innerHTML = `
             ${lockedModule ? `
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-                <span class="badge badge-info">Video Penjelasan Tersemat (${lockedModule}) &middot; ${vList.length} Animasi + ${embeds.length} Embed</span>
+                <span class="badge badge-info">Video Penjelasan Tersemat (${lockedModule}) &middot; ${vList.length} Animasi + ${mp4Pool.length} Video MP4 + ${embeds.length} Embed</span>
                 ${vList.length > 1 ? `
                 <div class="tab-bar" id="vid-selector-bar">
                     ${vList.map(v => `<button type="button" class="tab-pill ${v.id === active.id ? 'active' : ''}" data-vid-pick="${v.id}">${v.shortTitle} (${v.duration}d)</button>`).join('')}
@@ -1362,10 +1479,10 @@ window.DLVideoStudio = (() => {
             <div class="card">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
                     <div>
-                        <h2 style="margin-bottom:4px;">Video Penjelasan &amp; Referensi Embed</h2>
-                        <p class="muted" style="font-size:13px;">Satu tema mendukung beberapa video animasi SVG + rumus KaTeX (&lt;1 menit) serta video YouTube referensi terverifikasi.</p>
+                        <h2 style="margin-bottom:4px;">Video Penjelasan, Kartun Bersuara &amp; Embed</h2>
+                        <p class="muted" style="font-size:13px;">Gabungan animasi interaktif SVG + KaTeX, ${LOCAL_MP4_VIDEOS.length} video MP4 lokal bersuara (Kartun Ep. 01–10 &amp; Pembahasan CW 1–4), serta referensi YouTube terverifikasi.</p>
                     </div>
-                    <span class="badge badge-info">${VIDEOS.length} Animasi + ${YOUTUBE_EMBEDS.length} Embed</span>
+                    <span class="badge badge-info">${VIDEOS.length} Animasi + ${LOCAL_MP4_VIDEOS.length} Video MP4 + ${YOUTUBE_EMBEDS.length} Embed</span>
                 </div>
 
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;" class="mt-12">
@@ -1439,6 +1556,37 @@ window.DLVideoStudio = (() => {
                 <div id="vid-caption-box" class="sma-bridge-box mt-12"></div>
             </div>
 
+            <div class="card" id="vid-mp4-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                    <div>
+                        <h3 style="margin:0;">Video Kartun Bersuara &amp; Pembahasan CW (MP4 Lokal${activeModFilter === 'ALL' ? ' · 14 Video' : ' · Filter ' + activeModFilter})</h3>
+                        <p class="muted" style="font-size:13px;margin:4px 0 0;">Seri PML Kartun Episode 01–10 dan Pembahasan Coursework #1–#4 siap diputar langsung di browser (offline/GitHub Pages ready).</p>
+                    </div>
+                    ${mp4Pool.length ? `
+                    <div class="tab-bar" id="vid-mp4-kind-bar">
+                        <button type="button" class="tab-pill ${mp4KindFilter === 'ALL' ? 'active' : ''}" data-mp4-kind="ALL">Semua (${mp4Pool.length})</button>
+                        ${kartunCnt ? `<button type="button" class="tab-pill ${mp4KindFilter === 'kartun' ? 'active' : ''}" data-mp4-kind="kartun">Kartun Materi (${kartunCnt})</button>` : ''}
+                        ${cwCnt ? `<button type="button" class="tab-pill ${mp4KindFilter === 'cw' ? 'active' : ''}" data-mp4-kind="cw">Pembahasan CW (${cwCnt})</button>` : ''}
+                    </div>` : ''}
+                </div>
+                ${mp4s.length ? `
+                <div class="grid-2 mt-12">
+                    ${mp4s.map(m => `
+                    <div class="card mp4-video-card" style="padding:12px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                <span class="badge ${m.kind === 'cw' ? 'badge-high' : 'badge-low'}">${m.badge}</span>
+                                ${m.mods.map(mid => `<span class="badge badge-info">${mid === 'M10_EXTRA' ? 'PML+' : mid}</span>`).join('')}
+                            </div>
+                            <span class="muted" style="font-size:11.5px;">MP4 Bersuara</span>
+                        </div>
+                        <div style="font-weight:700;margin:6px 0 4px;">${m.title}</div>
+                        <p class="muted" style="font-size:12.5px;margin:0 0 8px;">${m.summary}</p>
+                        <video class="local-mp4-video" controls preload="metadata" playsinline src="${mp4Src(m.file)}"></video>
+                    </div>`).join('')}
+                </div>` : `<p class="muted mt-12">Belum ada video MP4 khusus untuk ${activeModFilter === 'ALL' ? 'filter ini' : activeModFilter}. Gunakan animasi interaktif di atas atau pilih filter "Semua Tema" di menu 09 Video Penjelasan.</p>`}
+            </div>
+
             <div class="card">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
                     <div>
@@ -1473,6 +1621,7 @@ window.DLVideoStudio = (() => {
             typesetMath(container.querySelector('#vid-title'));
             typesetMath(container.querySelector('#vid-math-pane'));
             typesetMath(container.querySelector('#vid-summary'));
+            typesetMath(container.querySelector('#vid-mp4-card'));
             bindControls();
             renderScenesBar();
             drawFrame();
@@ -1579,6 +1728,7 @@ window.DLVideoStudio = (() => {
         }
 
         function startPlayback() {
+            container.querySelectorAll('video.local-mp4-video').forEach(v => { try { if (!v.paused) v.pause(); } catch {} });
             if (currentSec >= active.duration) currentSec = 0;
             playing = true;
             lastTs = null;
@@ -1659,6 +1809,23 @@ window.DLVideoStudio = (() => {
                     renderShell();
                 });
             });
+            container.querySelectorAll('[data-mp4-kind]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    mp4KindFilter = btn.dataset.mp4Kind || 'ALL';
+                    renderShell();
+                });
+            });
+            container.querySelectorAll('video.local-mp4-video').forEach(vid => {
+                vid.addEventListener('play', () => {
+                    if (playing) stopPlayback();
+                    else if (audio) audio.stopSession();
+                    document.querySelectorAll('video').forEach(other => {
+                        if (other !== vid && !other.paused) {
+                            try { other.pause(); } catch {}
+                        }
+                    });
+                });
+            });
             container.querySelectorAll('[data-load-yt]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const yid = btn.dataset.loadYt;
@@ -1673,5 +1840,5 @@ window.DLVideoStudio = (() => {
         renderShell();
     }
 
-    return { mount, getList };
+    return { mount, getList, getLocalMp4List, getLocalMp4ForCW };
 })();
