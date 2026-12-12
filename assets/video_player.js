@@ -1498,7 +1498,7 @@ window.DLVideoStudio = (() => {
                 </div>
             </div>`}
 
-            <div class="card">
+            <div class="card${lockedModule ? '' : ' mt-16'}">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
                     <div>
                         <h3 id="vid-title" style="margin:0;">${active.modId}: ${active.title}</h3>
@@ -1556,7 +1556,7 @@ window.DLVideoStudio = (() => {
                 <div id="vid-caption-box" class="sma-bridge-box mt-12"></div>
             </div>
 
-            <div class="card" id="vid-mp4-card">
+            <div class="card mt-16" id="vid-mp4-card">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
                     <div>
                         <h3 style="margin:0;">Video Kartun Bersuara &amp; Pembahasan CW (MP4 Lokal${activeModFilter === 'ALL' ? ' · 14 Video' : ' · Filter ' + activeModFilter})</h3>
@@ -1587,7 +1587,7 @@ window.DLVideoStudio = (() => {
                 </div>` : `<p class="muted mt-12">Belum ada video MP4 khusus untuk ${activeModFilter === 'ALL' ? 'filter ini' : activeModFilter}. Gunakan animasi interaktif di atas atau pilih filter "Semua Tema" di menu 09 Video Penjelasan.</p>`}
             </div>
 
-            <div class="card">
+            <div class="card mt-16">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
                     <div>
                         <h3 style="margin:0;">Video Referensi Singkat: Indonesia (&lt; 15m) &amp; Global (&lt; 3m) (${activeModFilter === 'ALL' ? 'Sorotan ' + active.modId + ' & Inti' : activeModFilter})</h3>

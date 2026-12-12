@@ -57,6 +57,55 @@
         }).join('');
     }
 
+    function classifyDimSpec(d1, d2, d3) {
+        const a = Number(d1);
+        const b = Number(d2);
+        const c = d3 !== undefined && d3 !== null && d3 !== '' ? Number(d3) : null;
+        if (c !== null) {
+            return { cls: 'dim-tensor', html: `[tensor ${a} &times; ${b} &times; ${c}]` };
+        }
+        if (a === 1 && b === 1) {
+            return { cls: 'dim-scalar', html: '[skalar 1 &times; 1]' };
+        }
+        if (a === 1) {
+            return { cls: 'dim-row', html: `[vektor baris 1 &times; ${b}]` };
+        }
+        if (b === 1) {
+            return { cls: 'dim-col', html: `[vektor kolom ${a} &times; 1]` };
+        }
+        return { cls: 'dim-mat', html: `[dimensi ${a} &times; ${b}]` };
+    }
+
+    function formatStepLine(raw, useRich = false) {
+        const s = String(raw ?? '').trim();
+        const fmt = useRich ? richHtml : mdLite;
+        let body = s;
+        let pill = null;
+
+        let m = s.match(/^(.*?)(?:\s*(?:—|-)\s*|\s+)\$\[(\d+)\s*\\times\s*(\d+)(?:\s*\\times\s*(\d+))?\]\$\s*\.?$/);
+        if (m) {
+            body = m[1].trimEnd();
+            pill = classifyDimSpec(m[2], m[3], m[4]);
+        } else if ((m = s.match(/^(.*?)(?:\s*(?:—|-)\s*|\s+)\[skalar([^\]]*)\]\s*\.?$/i))) {
+            body = m[1].trimEnd();
+            const extra = (m[2] || '').trim();
+            pill = { cls: 'dim-scalar', html: extra ? `[skalar ${fmt(extra)}]` : '[skalar]' };
+        } else if ((m = s.match(/^(.*?)\s*(?:—|-)?\s*\(ukuran\s+\$?(\d+)\s*\\times\s*(\d+)(?:\s*\\times\s*(\d+))?\$?\)\s*\.?$/i))) {
+            body = m[1].trimEnd();
+            pill = classifyDimSpec(m[2], m[3], m[4]);
+        } else if ((m = s.match(/^(.*?)\s*(?:—|-)?\s*\(dimensi:\s*([^)]+)\)\s*\.?$/i))) {
+            body = m[1].trimEnd();
+            pill = { cls: 'dim-rule', html: `[dimensi: ${fmt(m[2].trim())}]` };
+        } else if ((m = s.match(/^(.*?)\s*(?:—|-)?\s*\((?:([^()]+),\s*)?skalar\)\s*\.?$/i))) {
+            body = m[1].trimEnd();
+            if (m[2] && m[2].trim()) body += ` (${m[2].trim()})`;
+            pill = { cls: 'dim-scalar', html: '[skalar]' };
+        }
+
+        if (!pill) return fmt(s);
+        return `${fmt(body)} <span class="dim-pill ${pill.cls}">${pill.html}</span>`;
+    }
+
     function typesetMath(el) {
         if (typeof window.renderMathInElement === 'function' && el) {
             window.renderMathInElement(el, {
@@ -901,7 +950,7 @@
                 <p class="mt-12"><span class="role-tag">[ASISTEN HITUNG]</span><strong>Soal:</strong> ${mdLite(mod.worked_example.problem)}</p>
                 <div class="cek-box"><strong>TABEL BANTU (Tanpa Kalkulator):</strong> ${mdLite(mod.worked_example.lookup)}</div>
                 <div class="card mt-12" style="padding:10px 14px;background:var(--bg-code);">
-                    ${mod.worked_example.steps.map(st => `<div class="step-line">${mdLite(st)}</div>`).join('')}
+                    ${mod.worked_example.steps.map(st => `<div class="step-line">${formatStepLine(st, false)}</div>`).join('')}
                 </div>
                 ${mod.worked_example.backprop_table ? `
                 <h4 class="mt-12">Tabel Backpropagation Wajib (S8)</h4>
@@ -924,7 +973,7 @@
                     <p><span class="role-tag">[ASISTEN HITUNG]</span><strong>Soal:</strong> ${mdLite(ex.problem)}</p>
                     <div class="cek-box"><strong>TABEL BANTU (Tanpa Kalkulator):</strong> ${mdLite(ex.lookup)}</div>
                     <div class="card mt-12" style="padding:10px 14px;background:var(--bg-code);">
-                        ${ex.steps.map(st => `<div class="step-line">${mdLite(st)}</div>`).join('')}
+                        ${ex.steps.map(st => `<div class="step-line">${formatStepLine(st, false)}</div>`).join('')}
                     </div>
                     <div class="result-box">${mdLite(ex.result)}</div>
                     <div class="cek-box">${mdLite(ex.check)}</div>
@@ -1464,7 +1513,7 @@
                         </div>
                         <div class="card mt-12" style="padding:10px 12px;background:var(--bg-elev);">
                             <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;">[ASISTEN HITUNG · PENGERJAAN KERTAS &amp; PULPEN]</div>
-                            ${(st.steps || []).map(step => `<div class="step-line">${richHtml(step)}</div>`).join('')}
+                            ${(st.steps || []).map(step => `<div class="step-line">${formatStepLine(step, true)}</div>`).join('')}
                         </div>
                         <div class="cek-box">
                             <strong>Catatan Kertas Ujian / Scan:</strong> ${richHtml(st.paper_note)}
