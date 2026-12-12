@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DL-Forge — Mentor &amp; Workbench Ujian Tulis Deep Learning (PML UI)</title>
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+    <link rel="stylesheet" href="assets/katex/katex.min.css">
+    <link rel="stylesheet" href="assets/style.css?v=38">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-badge"><img src="assets/logo.svg" alt="Logo DL-Forge"></div>
+            <div>
+                <div class="brand-title">DL-Forge</div>
+                <div class="brand-sub">Ujian Tulis Deep Learning · PML UI</div>
+            </div>
+        </div>
+
+        <nav class="nav-list" id="nav-list">
+            <button class="nav-btn active" data-view="dashboard"><span>01</span> Dashboard &amp; Rencana</button>
+            <button class="nav-btn" data-view="study"><span>02</span> Modul Belajar M00–M09</button>
+            <button class="nav-btn" data-view="questions"><span>03</span> Bank Soal Esai (77)</button>
+            <button class="nav-btn" data-view="concepts"><span>04</span> Bank Soal PG &amp; Konsep (110)</button>
+            <button class="nav-btn" data-view="simulator"><span>05</span> Drill &amp; Simulasi (36)</button>
+            <button class="nav-btn" data-view="cheatsheet"><span>06</span> Cheat Sheet &amp; Tabel Bantu</button>
+            <button class="nav-btn" data-view="audit"><span>07</span> Audit 44 Bahan &amp; Notasi</button>
+            <button class="nav-btn" data-view="sandbox"><span>08</span> Cek Dimensi &amp; Parameter</button>
+            <button class="nav-btn" data-view="videos"><span>09</span> Video Penjelasan</button>
+            <button class="nav-btn" data-view="courseworks"><span>10</span> Latihan Kelas (CW 1–4)</button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="php-pill" id="sidebar-user-pill">Akun: Tamu (Lokal)</div>
+            <button class="btn btn-sm" id="open-account-btn">Kelola Akun Progress</button>
+            <button class="btn btn-ghost btn-sm" id="toggle-theme-btn">Ganti Tema (Gelap/Terang)</button>
+        </div>
+    </aside>
+
+    <main class="main-area">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="btn btn-ghost btn-sm mobile-menu-btn" id="mobile-menu-btn">Menu</button>
+                <div>
+                    <h1 id="page-title">Dashboard &amp; Rencana Belajar</h1>
+                    <p id="page-subtitle" class="muted">Mode Ujian Esai Tulis Tangan — Fokus Proses, Dimensi &amp; Pembulatan 4 Desimal</p>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="btn btn-sm" id="topbar-account-btn">Akun: Tamu (Lokal)</button>
+                <div class="countdown-chip" id="countdown-chip">H-2 UAS</div>
+                <div class="mastery-chip" id="mastery-chip">0/11 Modul</div>
+            </div>
+        </header>
+
+        <div id="view-root" class="view-root"></div>
+    </main>
+</div>
+
+<div id="account-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <h3 style="margin:0;">Akun &amp; Simpan Progress Otomatis</h3>
+            <button class="btn btn-sm" id="close-account-btn">Tutup</button>
+        </div>
+        <div id="account-modal-body" class="mt-12"></div>
+    </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/vendor/chart.umd.min.js"></script>
+<script src="assets/seed_data.js?v=38"></script>
+<script src="assets/local_store.js?v=38"></script>
+<script>
+window.__DL_FORGE__ = window.DLLocalStore.buildBootstrap(window.__DL_FORGE_SEED__);
+document.documentElement.setAttribute('data-theme', window.__DL_FORGE__.state.settings.theme === 'light' ? 'light' : 'dark');
+</script>
+<script src="assets/arch_diagrams.js?v=38"></script>
+<script src="assets/module_simulators.js?v=38"></script>
+<script src="assets/video_audio.js?v=38"></script>
+<script src="assets/video_player.js?v=38"></script>
+<script src="assets/app.js?v=38"></script>
+</body>
+</html>

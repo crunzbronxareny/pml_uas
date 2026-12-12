@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 320" width="360" height="320" fill="none">
+  <!-- Brain polygon silhouette (transparent outside) -->
+  <polygon points="16,66 122,18 242,18 320,76 346,128 334,200 264,234 214,226 164,218 82,190 28,136"
+           fill="#845AF4" stroke="#0B0F54" stroke-width="6.5" stroke-linejoin="round"/>
+  <!-- Internal facet edges -->
+  <g stroke="#0B0F54" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="16" y1="66" x2="72" y2="108"/>
+    <line x1="16" y1="66" x2="110" y2="68"/>
+    <line x1="122" y1="18" x2="136" y2="96"/>
+    <line x1="122" y1="18" x2="200" y2="56"/>
+    <line x1="242" y1="18" x2="200" y2="86"/>
+    <line x1="242" y1="18" x2="274" y2="88"/>
+    <line x1="320" y1="76" x2="274" y2="88"/>
+    <line x1="320" y1="76" x2="272" y2="128"/>
+    <line x1="346" y1="128" x2="272" y2="128"/>
+    <line x1="346" y1="128" x2="300" y2="174"/>
+    <line x1="334" y1="200" x2="300" y2="174"/>
+    <line x1="264" y1="234" x2="272" y2="128"/>
+    <line x1="264" y1="234" x2="220" y2="178"/>
+    <line x1="164" y1="218" x2="136" y2="152"/>
+    <line x1="164" y1="218" x2="206" y2="156"/>
+    <line x1="164" y1="218" x2="214" y2="226"/>
+    <line x1="82" y1="190" x2="72" y2="108"/>
+    <line x1="82" y1="190" x2="136" y2="152"/>
+    <line x1="28" y1="136" x2="72" y2="108"/>
+    <line x1="136" y1="96" x2="200" y2="86"/>
+    <line x1="200" y1="86" x2="274" y2="88"/>
+    <!-- Two brain stem legs -->
+    <line x1="214" y1="226" x2="236" y2="294"/>
+    <line x1="264" y1="234" x2="272" y2="298"/>
+  </g>
+  <!-- Large left gear (centered ~132, 102) -->
+  <g transform="translate(132,102)">
+    <path d="M-11,-46 L11,-46 L14,-34 A36,36 0 0,1 23,-30 L34,-37 L46,-23 L36,-13 A36,36 0 0,1 39,-4 L49,0 L46,16 L34,17 A36,36 0 0,1 28,27 L34,38 L20,47 L11,38 A36,36 0 0,1 1,41 L-2,51 L-18,47 L-17,35 A36,36 0 0,1 -28,28 L-39,34 L-47,20 L-38,11 A36,36 0 0,1 -41,0 L-50,-4 L-46,-20 L-34,-19 A36,36 0 0,1 -28,-29 L-34,-40 L-20,-48 Z"
+          fill="#FFE14D" stroke="#0B0F54" stroke-width="5.5" stroke-linejoin="round"/>
+    <circle cx="0" cy="0" r="15" fill="#845AF4" stroke="#0B0F54" stroke-width="5.5"/>
+  </g>
+  <!-- Smaller right gear (centered ~240, 146) -->
+  <g transform="translate(240,146) scale(0.74)">
+    <path d="M-11,-46 L11,-46 L14,-34 A36,36 0 0,1 23,-30 L34,-37 L46,-23 L36,-13 A36,36 0 0,1 39,-4 L49,0 L46,16 L34,17 A36,36 0 0,1 28,27 L34,38 L20,47 L11,38 A36,36 0 0,1 1,41 L-2,51 L-18,47 L-17,35 A36,36 0 0,1 -28,28 L-39,34 L-47,20 L-38,11 A36,36 0 0,1 -41,0 L-50,-4 L-46,-20 L-34,-19 A36,36 0 0,1 -28,-29 L-34,-40 L-20,-48 Z"
+          fill="#FFE14D" stroke="#0B0F54" stroke-width="6.5" stroke-linejoin="round"/>
+    <circle cx="0" cy="0" r="15" fill="#845AF4" stroke="#0B0F54" stroke-width="6.5"/>
+  </g>
+  <!-- Yellow nodes -->
+  <g fill="#FFE14D" stroke="#0B0F54" stroke-width="5">
+    <circle cx="16" cy="66" r="10"/>
+    <circle cx="122" cy="18" r="10"/>
+    <circle cx="242" cy="18" r="10"/>
+    <circle cx="320" cy="76" r="9.5"/>
+    <circle cx="346" cy="128" r="9.5"/>
+    <circle cx="334" cy="200" r="9.5"/>
+    <circle cx="264" cy="234" r="9.5"/>
+    <circle cx="214" cy="226" r="9.5"/>
+    <circle cx="164" cy="218" r="10"/>
+    <circle cx="82" cy="190" r="9.5"/>
+    <circle cx="28" cy="136" r="9.5"/>
+    <circle cx="72" cy="108" r="8.5"/>
+    <circle cx="200" cy="86" r="8.5"/>
+    <circle cx="274" cy="88" r="8.5"/>
+    <circle cx="236" cy="294" r="9.5"/>
+    <circle cx="272" cy="298" r="9.5"/>
+  </g>
+</svg>
