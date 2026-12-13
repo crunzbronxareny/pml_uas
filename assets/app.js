@@ -587,6 +587,7 @@
         sandbox: ['Cek Dimensi, Parameter & KV-Cache', 'Verifikator cepat hitungan manual (Linear/MLP, Conv2D/RF, LSTM, Transformer & KV-Cache)'],
         videos: ['Video Penjelasan & Referensi Embed', 'Multi-video animasi SVG + KaTeX per modul serta video YouTube referensi terverifikasi'],
         courseworks: ['Latihan Kelas (CW #1 – CW #4)', 'Mode Kertas & Pulpen — Tanpa Kalkulator, Tanpa Cheatsheet, Hitung Manual Detail'],
+        activations: ['Fungsi Aktivasi, Turunan & Pemodelan', 'Grafik interaktif f(z) vs f\'(z), tabel hafalan ujian, & 3 contoh pemodelan langkah demi langkah'],
     };
 
     function setView(view) {
@@ -601,6 +602,7 @@
 
     function render() {
         window.DLModuleSimulators?.cleanup?.();
+        window.DLActivationsLab?.cleanup?.();
         window.DLArchDiagrams?.destroyCharts?.();
         const root = $('#view-root');
         if (window.DLVideoAudio) window.DLVideoAudio.stopSession();
@@ -618,9 +620,13 @@
         else if (currentView === 'sandbox') root.innerHTML = renderSandbox();
         else if (currentView === 'videos') root.innerHTML = '<div id="video-studio-root"></div>';
         else if (currentView === 'courseworks') root.innerHTML = renderCourseworks();
+        else if (currentView === 'activations') root.innerHTML = '<div id="activations-lab-root"></div>';
         bindDynamicEvents();
         if (currentView === 'videos' && window.DLVideoStudio) {
             window.DLVideoStudio.mount($('#video-studio-root'), activeVideoId);
+        }
+        if (currentView === 'activations' && window.DLActivationsLab) {
+            window.DLActivationsLab.mount($('#activations-lab-root'));
         }
         decorateUI(root);
         hideAbbrTooltip();
@@ -2301,6 +2307,7 @@
         document.documentElement.setAttribute('data-theme', next);
         window.DLArchDiagrams?.refreshTheme?.();
         window.DLModuleSimulators?.refreshTheme?.();
+        window.DLActivationsLab?.refreshTheme?.();
         await apiPost('save_settings', { theme: next });
     });
 
