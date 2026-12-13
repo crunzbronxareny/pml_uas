@@ -7,6 +7,10 @@ window.DLActivationsLab = (() => {
     let activeId = 'sigmoid';
     let currentZ = 0.8;
     let currentAlpha = 0.1;
+    let initNin = 512;
+    let initNout = 256;
+    let initAlpha = 0.1;
+    let initLayers = 12;
 
     const ACTIVATIONS = [
         {
@@ -473,7 +477,109 @@ window.DLActivationsLab = (() => {
                 </div>
                 <div class="cek-box"><strong>Inti Pemodelan:</strong> Di $z = -0.5$, ReLU mematikan sinyal ($0$), sedangkan <strong>SiLU</strong> ($f^\\prime = 0.2600$) dan <strong>GELU</strong> ($f^\\prime = 0.1208$) mempertahankan gradien halus non-nol sehingga optimasi Transformer &amp; LLM konvergen lebih stabil.</div>
             </div>
+        </div>
+
+        <div class="card mt-16" id="act-init-section">
+            <span class="role-tag">[DOSEN + KALKULATOR INISIALISASI BOBOT]</span>
+            <h3 style="margin:6px 0 4px;">Inisialisasi Bobot Awal untuk Semua Aktivasi (Bukan Hanya Sigmoid / Tanh / ReLU!)</h3>
+            <p class="muted" style="font-size:13px;margin-top:0;">Semua layer berparameter $\\mathbf{W}$ (Linear, Leaky ReLU, ELU, GELU, SiLU/Swish, Softmax, maupun blok Transformer) wajib diinisialisasi acak dengan varians terkontrol agar: (1) <strong>memecah simetri</strong> (neuron tidak kembar identik) dan (2) <strong>menjaga varians sinyal &amp; gradien</strong> tetap stabil lintas layer.</p>
+
+            <div class="grid-4 mt-12">
+                <div><label>Neuron Masuk ($n_{\\text{in}}$)</label><input type="number" id="init-nin" min="1" value="${initNin}"></div>
+                <div><label>Neuron Keluar ($n_{\\text{out}}$)</label><input type="number" id="init-nout" min="1" value="${initNout}"></div>
+                <div><label>Slope Leaky ReLU ($\\alpha$)</label><input type="number" id="init-alpha" min="0" max="1" step="0.01" value="${initAlpha}"></div>
+                <div><label>Jumlah Layer Residual ($L$)</label><input type="number" id="init-layers" min="1" value="${initLayers}"></div>
+            </div>
+
+            <div id="act-init-out" class="mt-12"></div>
+
+            <div style="overflow-x:auto;" class="mt-16">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Kelompok Aktivasi</th>
+                            <th>Metode Init</th>
+                            <th>Varians Bobot $\\text{Var}(W)$</th>
+                            <th>Batas Uniform $[-r, r]$</th>
+                            <th>Alasan Pemakaian</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Linear, Sigmoid, Tanh, Softmax</strong></td>
+                            <td><span class="badge badge-info">Xavier / Glorot</span></td>
+                            <td>$\\frac{2}{n_{\\text{in}} + n_{\\text{out}}}$</td>
+                            <td>$r = \\sqrt{\\frac{6}{n_{\\text{in}} + n_{\\text{out}}}}$</td>
+                            <td style="font-size:12.8px;">Aktivasi simetris/linear di sekitar $z=0$ sehingga faktor skalanya $1$ (rata-rata $n_{\\text{in}}$ dan $n_{\\text{out}}$).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ReLU, GELU, SiLU / Swish</strong></td>
+                            <td><span class="badge badge-low">He / Kaiming</span></td>
+                            <td>$\\frac{2}{n_{\\text{in}}}$</td>
+                            <td>$r = \\sqrt{\\frac{6}{n_{\\text{in}}}}$</td>
+                            <td style="font-size:12.8px;">Sisi negatif dinolkan/ditekan sehingga separuh varians hilang &rarr; wajib dikali faktor $2$.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Leaky ReLU ($\\alpha$)</strong></td>
+                            <td><span class="badge badge-med">He Umum</span></td>
+                            <td>$\\frac{2}{(1 + \\alpha^2)\\,n_{\\text{in}}}$</td>
+                            <td>$r = \\sqrt{\\frac{6}{(1 + \\alpha^2)\\,n_{\\text{in}}}}$</td>
+                            <td style="font-size:12.8px;">Menyesuaikan sinyal negatif $\\alpha z$ yang masih lolos (saat $\\alpha=0$ kembali ke He standar).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>SELU / LeCun Normal</strong></td>
+                            <td><span class="badge badge-ekstra">LeCun</span></td>
+                            <td>$\\frac{1}{n_{\\text{in}}}$</td>
+                            <td>$r = \\sqrt{\\frac{3}{n_{\\text{in}}}}$</td>
+                            <td style="font-size:12.8px;">Menjaga rata-rata $0$ &amp; varians $1$ pada aktivasi <em>self-normalizing</em> (SELU).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Transformer / LLM Residual</strong></td>
+                            <td><span class="badge badge-high">Normal + Skala $1/\\sqrt{2L}$</span></td>
+                            <td>$\\sigma_0 = 0.02,\\; \\sigma_{\\text{proj}} = \\frac{0.02}{\\sqrt{2L}}$</td>
+                            <td>Normal $\\mathcal{N}(0,\\sigma^2)$</td>
+                            <td style="font-size:12.8px;">Mencegah penumpukan varians pada $L$ blok residual Attention + FFN (GPT/LLaMA).</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>`;
+    }
+
+    function updateInitOutput(container) {
+        const outEl = container.querySelector('#act-init-out');
+        if (!outEl) return;
+        const nin = Math.max(1, Number(initNin) || 512);
+        const nout = Math.max(1, Number(initNout) || 256);
+        const alp = Math.max(0, Number(initAlpha) || 0);
+        const L = Math.max(1, Number(initLayers) || 12);
+
+        const varXav = 2 / (nin + nout);
+        const stdXav = Math.sqrt(varXav);
+        const rXav = Math.sqrt(6 / (nin + nout));
+
+        const varHe = 2 / nin;
+        const stdHe = Math.sqrt(varHe);
+        const rHe = Math.sqrt(6 / nin);
+
+        const varLeaky = 2 / ((1 + alp * alp) * nin);
+        const stdLeaky = Math.sqrt(varLeaky);
+        const rLeaky = Math.sqrt(6 / ((1 + alp * alp) * nin));
+
+        const varLecun = 1 / nin;
+        const stdLecun = Math.sqrt(varLecun);
+
+        const stdRes = 0.02 / Math.sqrt(2 * L);
+
+        outEl.innerHTML = `
+            <div class="card" style="padding:10px 14px;background:var(--bg-code);">
+                <div class="step-line">L1 (Xavier — Tanh/Sigmoid/Linear): $\\text{Var}(W) = \\frac{2}{${nin}+${nout}} = ${varXav.toFixed(6)}$ &rarr; $\\sigma_{\\text{Xav}} = ${stdXav.toFixed(4)}$, Uniform $[-${rXav.toFixed(4)},\\; ${rXav.toFixed(4)}]$ <span class="dim-pill dim-scalar">[skalar]</span></div>
+                <div class="step-line">L2 (He — ReLU/GELU/SiLU): $\\text{Var}(W) = \\frac{2}{${nin}} = ${varHe.toFixed(6)}$ &rarr; $\\sigma_{\\text{He}} = ${stdHe.toFixed(4)}$, Uniform $[-${rHe.toFixed(4)},\\; ${rHe.toFixed(4)}]$ <span class="dim-pill dim-scalar">[skalar]</span></div>
+                <div class="step-line">L3 (He Umum — Leaky ReLU $\\alpha=${alp.toFixed(2)}$): $\\text{Var}(W) = \\frac{2}{(1+${alp.toFixed(2)}^2)\\cdot ${nin}} = ${varLeaky.toFixed(6)}$ &rarr; $\\sigma = ${stdLeaky.toFixed(4)}$, Uniform $[-${rLeaky.toFixed(4)},\\; ${rLeaky.toFixed(4)}]$ <span class="dim-pill dim-scalar">[skalar]</span></div>
+                <div class="step-line">L4 (LeCun — SELU): $\\text{Var}(W) = \\frac{1}{${nin}} = ${varLecun.toFixed(6)}$ &rarr; $\\sigma_{\\text{LeCun}} = ${stdLecun.toFixed(4)}$ <span class="dim-pill dim-scalar">[skalar]</span></div>
+                <div class="step-line">L5 (Residual LLM $L=${L}$ blok): $\\sigma_{\\text{proj}} = \\frac{0.02}{\\sqrt{2\\cdot ${L}}} = ${stdRes.toFixed(4)}$ <span class="dim-pill dim-scalar">[skalar]</span></div>
+            </div>`;
+        typeset(outEl);
     }
 
     function mount(container) {
@@ -481,6 +587,7 @@ window.DLActivationsLab = (() => {
         container.innerHTML = renderHtml();
         typeset(container);
         updateReadout(container);
+        updateInitOutput(container);
         drawChart(container);
 
         container.querySelectorAll('[data-act-pick]').forEach(btn => {
@@ -507,6 +614,20 @@ window.DLActivationsLab = (() => {
                 drawChart(container);
             });
         }
+
+        const bindInit = (sel, setter) => {
+            const el = container.querySelector(sel);
+            if (el) {
+                el.addEventListener('input', (e) => {
+                    setter(Number(e.target.value));
+                    updateInitOutput(container);
+                });
+            }
+        };
+        bindInit('#init-nin', (v) => { initNin = v; });
+        bindInit('#init-nout', (v) => { initNout = v; });
+        bindInit('#init-alpha', (v) => { initAlpha = v; });
+        bindInit('#init-layers', (v) => { initLayers = v; });
     }
 
     function refreshTheme() {
