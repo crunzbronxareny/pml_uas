@@ -34,27 +34,31 @@
 
     function mdLite(str) {
         const s = String(str ?? '');
-        const parts = s.split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)/g);
-        return parts.map((part, idx) => {
-            if (idx % 2 === 1) {
-                return esc(part);
-            }
-            return esc(part)
-                .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-                .replace(/\*([^*]+)\*/g, '<em>$1</em>')
-                .replace(/`([^`]+)`/g, '<code>$1</code>');
-        }).join('');
+        const mathStore = [];
+        const masked = s.replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+\$/g, (m) => {
+            const id = mathStore.length;
+            mathStore.push(esc(m));
+            return `\u0001M${id}\u0002`;
+        });
+        const html = esc(masked)
+            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+            .replace(/`([^`]+)`/g, '<code>$1</code>');
+        return html.replace(/\u0001M(\d+)\u0002/g, (_, i) => mathStore[Number(i)] ?? '');
     }
 
     function richHtml(str) {
         const s = String(str ?? '');
-        const parts = s.split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)/g);
-        return parts.map((part, idx) => {
-            if (idx % 2 === 1) return esc(part);
-            return part
-                .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-                .replace(/`([^`]+)`/g, '<code>$1</code>');
-        }).join('');
+        const mathStore = [];
+        const masked = s.replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+\$/g, (m) => {
+            const id = mathStore.length;
+            mathStore.push(esc(m));
+            return `\u0001M${id}\u0002`;
+        });
+        const html = masked
+            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+            .replace(/`([^`]+)`/g, '<code>$1</code>');
+        return html.replace(/\u0001M(\d+)\u0002/g, (_, i) => mathStore[Number(i)] ?? '');
     }
 
     function isDiagonalMatrixStep(body, size) {
@@ -127,6 +131,21 @@
 
         if (!pill) return fmt(s);
         return `${fmt(body)} <span class="dim-pill ${pill.cls}">${pill.html}</span>`;
+    }
+
+    function formatSolutionBlock(raw) {
+        const lines = String(raw ?? '').split(/\r?\n/);
+        return lines.map(line => {
+            const trimmed = line.trim();
+            if (!trimmed) return '';
+            if (/^(\$\$|CEK:|Kesimpulan:|Backprop:|Forward:|Exposure|\*\*Total\*\*|-\s)/i.test(trimmed)) {
+                return `<div class="sol-block-line">${mdLite(trimmed)}</div>`;
+            }
+            if (/^(\*\*Tahap|L\d+\b)/i.test(trimmed)) {
+                return `<div class="step-line">${formatStepLine(trimmed, false)}</div>`;
+            }
+            return `<div class="sol-block-line">${formatStepLine(trimmed, false)}</div>`;
+        }).join('');
     }
 
     function typesetMath(el) {
@@ -1351,7 +1370,7 @@
                 ${item.lookup ? `<div class="muted" style="font-size:12.5px;">Tabel Bantu Khusus: ${mdLite(item.lookup)}</div>` : ''}
                 <div class="math-prose mt-12">${mdLite(item.prompt)}</div>
                 <textarea class="mt-12" placeholder="Tulis jawaban L1..Ln Anda di kertas, atau ketik ringkasannya di sini..."></textarea>
-                ${p.revealed ? `<div class="result-box">${mdLite(item.solution)}</div>` : ''}
+                ${p.revealed ? `<div class="result-box">${formatSolutionBlock(item.solution)}</div>` : ''}
             </div>`).join('')}
         </div>`;
     }
@@ -1802,7 +1821,7 @@
                     btn.textContent = 'Buka Kunci & Pembahasan';
                 } else {
                     box.dataset.open = '1';
-                    box.innerHTML = mdLite(q.solution);
+                    box.innerHTML = formatSolutionBlock(q.solution);
                     box.classList.remove('hidden');
                     btn.textContent = 'Sembunyikan Kunci';
                     decorateUI(box);
